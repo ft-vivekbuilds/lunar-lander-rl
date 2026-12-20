@@ -1,19 +1,17 @@
-import os
-from moviepy import VideoFileClip, TextClip, clips_array
+from moviepy import VideoFileClip, TextClip, clips_array, vfx
 
 font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 dur = 10.0
 w = 400
 
-# Use the 500k-step sparse-reward crash clip if available, otherwise fallback to untrained crash
-crash_path = (
-    "videos/0_no_shaping_crash-episode-0.mp4"
-    if os.path.exists("videos/0_no_shaping_crash-episode-0.mp4")
-    else "videos/0_untrained_crash-episode-0.mp4"
-)
+# 1. Crashing Simulation: Loop the crash clip so the simulation plays continuously for 10s
+raw_crash = VideoFileClip("videos/0_untrained_crash-episode-0.mp4").resized(width=w)
+v1 = raw_crash.with_effects([vfx.Loop(duration=dur)])
 
-v1 = VideoFileClip(crash_path).resized(width=w).with_duration(dur)
+# 2. Flawed Reward Simulation: Hovering in mid-air for 10s
 v2 = VideoFileClip("videos/2_reward_hack_hover-episode-0.mp4").subclipped(0, 10).resized(width=w).with_duration(dur)
+
+# 3. Fixed Reward Simulation: Safe landing between the flags
 v3 = VideoFileClip("videos/3_fixed_landing-episode-0.mp4").resized(width=w).with_duration(dur)
 
 def make_panel(vid, top_text, bot_text, color):
@@ -29,7 +27,7 @@ def make_panel(vid, top_text, bot_text, color):
 
 panel1 = make_panel(
     v1,
-    "1. NO REWARD SHAPING\n(500k Steps, Sparse Reward)",
+    "1. BEFORE REWARD SHAPING\n(Crash Simulation)",
     "Result: Falls down & crashes",
     "#F87171"
 )
@@ -47,5 +45,10 @@ panel3 = make_panel(
 )
 
 final = clips_array([[panel1, panel2, panel3]])
-final.write_videofile("linkedin_reward_shaping_story.mp4", fps=30, codec="libx264", ffmpeg_params=["-pix_fmt", "yuv420p"])
-print("\nDone! Saved linkedin_reward_shaping_story.mp4")
+final.write_videofile(
+    "reward_shaping_story.mp4",
+    fps=30,
+    codec="libx264",
+    ffmpeg_params=["-pix_fmt", "yuv420p"]
+)
+print("\nDone! Updated reward_shaping_story.mp4 with looping crash simulation.")
