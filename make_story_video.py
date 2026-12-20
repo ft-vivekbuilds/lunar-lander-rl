@@ -1,54 +1,72 @@
-from moviepy import VideoFileClip, TextClip, clips_array, vfx
+from moviepy import VideoFileClip, TextClip, ColorClip, CompositeVideoClip, clips_array, vfx
 
 font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 dur = 10.0
-w = 400
 
-# 1. Crashing Simulation: Loop the crash clip so the simulation plays continuously for 10s
-raw_crash = VideoFileClip("videos/0_untrained_crash-episode-0.mp4").resized(width=w)
-v1 = raw_crash.with_effects([vfx.Loop(duration=dur)])
+# 1080x1080 Square (1:1) — fits LinkedIn feed & mobile with zero cropping
+# Each of the 3 rows gets 360px height (3 x 360 = 1080px total)
+row_h = 360
+vid_h = 360
+vid_w = 540  # Preserves LunarLander's 600x400 (3:2) aspect ratio cleanly
+text_w = 540
 
-# 2. Flawed Reward Simulation: Hovering in mid-air for 10s
-v2 = VideoFileClip("videos/2_reward_hack_hover-episode-0.mp4").subclipped(0, 10).resized(width=w).with_duration(dur)
+# 1. Crashing Simulation (looped for 10s)
+v1 = VideoFileClip("videos/0_untrained_crash-episode-0.mp4").resized(height=vid_h).with_effects([vfx.Loop(duration=dur)])
 
-# 3. Fixed Reward Simulation: Safe landing between the flags
-v3 = VideoFileClip("videos/3_fixed_landing-episode-0.mp4").resized(width=w).with_duration(dur)
+# 2. Flawed Reward Simulation (hovering for 10s)
+v2 = VideoFileClip("videos/2_reward_hack_hover-episode-0.mp4").subclipped(0, 10).resized(height=vid_h).with_duration(dur)
 
-def make_panel(vid, top_text, bot_text, color):
-    top = TextClip(
-        text=top_text, font=font_path, font_size=15,
-        color=color, bg_color="#111111", size=(w, 60)
-    ).with_duration(dur)
-    bot = TextClip(
-        text=bot_text, font=font_path, font_size=13,
-        color="white", bg_color="#1F2937", size=(w, 46)
-    ).with_duration(dur)
-    return clips_array([[top], [vid], [bot]])
+# 3. Fixed Reward Simulation (safe landing)
+v3 = VideoFileClip("videos/3_fixed_landing-episode-0.mp4").resized(height=vid_h).with_duration(dur)
 
-panel1 = make_panel(
+def make_row(vid, badge, title, desc, accent_color):
+    bg = ColorClip(size=(text_w, row_h), color=(18, 22, 30)).with_duration(dur)
+    
+    t_badge = TextClip(
+        text=badge, font=font_path, font_size=22,
+        color=accent_color, bg_color=(18, 22, 30), size=(text_w - 40, 45), method="caption"
+    ).with_position((25, 45)).with_duration(dur)
+
+    t_title = TextClip(
+        text=title, font=font_path, font_size=28,
+        color="white", bg_color=(18, 22, 30), size=(text_w - 40, 80), method="caption"
+    ).with_position((25, 100)).with_duration(dur)
+
+    t_desc = TextClip(
+        text=desc, font=font_path, font_size=20,
+        color="#CBD5E1", bg_color=(18, 22, 30), size=(text_w - 40, 110), method="caption"
+    ).with_position((25, 195)).with_duration(dur)
+
+    text_card = CompositeVideoClip([bg, t_badge, t_title, t_desc])
+    return clips_array([[vid, text_card]])
+
+row1 = make_row(
     v1,
-    "1. BEFORE REWARD SHAPING\n(Crash Simulation)",
-    "Result: Falls down & crashes",
+    "STAGE 1 • CRASH SIMULATION",
+    "Before Reward Shaping",
+    "No mid-air guidance.\nResult: Spins & crashes hard.",
     "#F87171"
 )
-panel2 = make_panel(
+row2 = make_row(
     v2,
-    "2. FLAWED REWARD\n(+1.0 / frame while upright)",
-    "Result: Cheats by hovering forever",
+    "STAGE 2 • REWARD HACKING",
+    "Flawed Reward (+1/frame)",
+    "AI exploits the clock.\nResult: Hovers forever to farm points.",
     "#FACC15"
 )
-panel3 = make_panel(
+row3 = make_row(
     v3,
-    "3. FIXED REWARD SHAPING\n(Delta Bonus - 0.05 / frame)",
-    "Result: Lands safely between flags!",
+    "STAGE 3 • SAFE LANDING",
+    "Fixed Shaping (Delta - 0.05)",
+    "Rewards progress + time fee.\nResult: Safe landing (>200 pts).",
     "#4ADE80"
 )
 
-final = clips_array([[panel1, panel2, panel3]])
+final = clips_array([[row1], [row2], [row3]])
 final.write_videofile(
     "reward_shaping_story.mp4",
     fps=30,
     codec="libx264",
     ffmpeg_params=["-pix_fmt", "yuv420p"]
 )
-print("\nDone! Updated reward_shaping_story.mp4 with looping crash simulation.")
+print("\nDone! Created 1080x1080 LinkedIn-fit video: reward_shaping_story.mp4")
