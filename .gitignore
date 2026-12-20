@@ -1,6 +1,6 @@
 venv/
 __pycache__/
 *.pyc
-linkedin_clips/
+learning_clips/
 training_progress/
 *.meta.json

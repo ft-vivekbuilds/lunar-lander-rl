@@ -4,13 +4,13 @@ from gymnasium.wrappers import RecordVideo
 from stable_baselines3 import PPO
 from moviepy import VideoFileClip, TextClip, CompositeVideoClip, concatenate_videoclips
 
-os.makedirs("linkedin_clips", exist_ok=True)
+os.makedirs("learning_clips", exist_ok=True)
 
 def record_stage(model, prefix, deterministic=True):
     env = gym.make("LunarLander-v3", render_mode="rgb_array")
     env = RecordVideo(
         env,
-        video_folder="linkedin_clips",
+        video_folder="learning_clips",
         name_prefix=prefix,
         episode_trigger=lambda ep: ep == 0,
         disable_logger=True,
@@ -25,7 +25,7 @@ def record_stage(model, prefix, deterministic=True):
         done = terminated or truncated
     env.close()
     print(f"Recorded {prefix} | Score: {total_reward:.1f}")
-    return f"linkedin_clips/{prefix}-episode-0.mp4", total_reward
+    return f"learning_clips/{prefix}-episode-0.mp4", total_reward
 
 # Stage 0: Untrained (0 steps) -> Immediate tumble & crash
 model_progress = PPO("MlpPolicy", gym.make("LunarLander-v3"))
@@ -45,7 +45,7 @@ clip2_path, score2 = record_stage(model_progress, "stage2_300k")
 model_mastered = PPO.load("ppo_baseline")
 clip3_path, score3 = record_stage(model_mastered, "stage3_1000k")
 
-# Combine all 4 clips into one LinkedIn video with clear labels
+# Combine all 4 clips into one learning video with clear labels
 stages = [
     (clip0_path, f"Stage 1: Untrained (0 Steps) | Score: {score0:.0f}"),
     (clip1_path, f"Stage 2: Early Learning (100k Steps) | Score: {score1:.0f}"),
@@ -70,5 +70,5 @@ for path, label_text in stages:
     labeled_clips.append(CompositeVideoClip([video, txt]))
 
 final_video = concatenate_videoclips(labeled_clips)
-final_video.write_videofile("linkedin_learning_progression.mp4", fps=50)
-print("\nSuccess! Ready for LinkedIn: linkedin_learning_progression.mp4")
+final_video.write_videofile("learning_learning_progression.mp4", fps=50)
+print("\nSuccess! Ready for learning: learning_learning_progression.mp4")

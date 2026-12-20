@@ -3,7 +3,7 @@ from moviepy import VideoFileClip, TextClip, ColorClip, CompositeVideoClip, clip
 font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 dur = 10.0
 
-# 1080x1080 Square (1:1) — fits LinkedIn feed & mobile with zero cropping
+# 1080x1080 Square (1:1) — fits learning feed & mobile with zero cropping
 # Each of the 3 rows gets 360px height (3 x 360 = 1080px total)
 row_h = 360
 vid_h = 360
@@ -69,4 +69,4 @@ final.write_videofile(
     codec="libx264",
     ffmpeg_params=["-pix_fmt", "yuv420p"]
 )
-print("\nDone! Created 1080x1080 LinkedIn-fit video: reward_shaping_story.mp4")
+print("\nDone! Created 1080x1080 learning-fit video: reward_shaping_story.mp4")
