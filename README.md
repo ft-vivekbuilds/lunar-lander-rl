@@ -25,7 +25,7 @@ Training a Proximal Policy Optimization (PPO) agent in **Gymnasium (`LunarLander
 
 ```bash
 # 1. Clone the repository and enter the directory
-git clone https://github.com/your-username>/lunar-lander-rl.git
+git clone https://github.com/ft-vivekbuilds/lunar-lander-rl.git
 cd lunar-lander-rl
 
 # 2. Create a virtual environment and install dependencies
